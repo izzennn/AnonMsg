@@ -1,6 +1,5 @@
 import express from "express";
 import morgan from "morgan";
-import { inboxFor, hideSender } from "./inbox.js";
 import { User } from "./models/User.js";
 import { Message } from "./models/Messages.js";
 
