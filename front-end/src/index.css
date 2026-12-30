@@ -106,6 +106,24 @@ body {
   outline-offset: 3px;
 }
 
+.form .link {
+  height: 44px;
+  margin-top: 8px;
+  border: none;
+  background: none;
+  color: black;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (hover: hover) {
+  .form .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
 .form .result {
   min-height: 24px;
   margin-top: 16px;

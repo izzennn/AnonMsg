@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-export default function SignUp() {
+export default function SignUp({ goToLogIn }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [result, setResult] = useState("");
@@ -59,6 +59,9 @@ export default function SignUp() {
         <p className="result" role="status">
           {result}
         </p>
+        <button type="button" className="link" onClick={goToLogIn}>
+          Log in instead
+        </button>
       </form>
     </main>
   );
