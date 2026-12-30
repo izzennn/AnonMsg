@@ -1,5 +1,6 @@
 import express from "express";
 import morgan from "morgan";
+import bcrypt from "bcrypt";
 import { User } from "./models/User.js";
 import { Message } from "./models/Messages.js";
 
@@ -7,15 +8,30 @@ const app = express();
 app.use(morgan("dev"));
 app.use(express.json());
 
-app.get("/", (request, response) => {
-  response.send("Hello from Express");
-});
-
-app.get("/inbox/:name", async (request, response) => {
-  const name = request.params.name;
-  const user = await User.findOne({ username: name });
-  const messages = await Message.find({ to: user._id }).select("text read");
-  response.json(messages);
+// first feature: Create an Account
+app.post("/signup", async (request, response) => {
+  //console.log(request.body);
+  const name = request.body.username;
+  const password = request.body.password;
+  const hash = await bcrypt.hash(password, 10);
+  if (typeof name != "string") {
+    return response.status(400).json({ error: "Username is required" });
+  }
+  if (typeof password != "string") {
+    return response.status(400).json({ error: "Password is required" });
+  }
+  if (password.length < 8) {
+    return response
+      .status(400)
+      .json({ error: "Password length must be greater than 8" });
+  }
+  // check that username must be unique
+  if (await User.findOne({ username: name })) {
+    return response.status(400).json({ error: "Username is taken" });
+  } else {
+    await User.create({ username: name, password: hash });
+    response.status(201).json({ username: name });
+  }
 });
 
 app.post("/echo", (request, response) => {
