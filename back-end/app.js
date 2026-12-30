@@ -39,6 +39,42 @@ app.post("/signup", async (request, response) => {
   }
 });
 
+// 2nd Feature: Log in
+app.post("/login", async (request, response) => {
+  //console.log(request.body);
+  const name = request.body.username;
+  const password = request.body.password;
+  if (typeof name != "string") {
+    return response.status(400).json({ error: "Username is required" });
+  }
+  if (name.length === 0) {
+    return response.status(400).json({ error: "Username is required" });
+  }
+  if (typeof password != "string") {
+    return response.status(400).json({ error: "Password is required" });
+  }
+  // check that username exists and password matches
+  let exists = false;
+  let pass = false;
+  const user = await User.findOne({ username: name });
+  if (user) {
+    exists = true;
+    const hashedPass = user.password;
+    const correct = await bcrypt.compare(password, hashedPass);
+    if (correct) {
+      pass = true;
+    }
+  }
+  if (!exists || !pass) {
+    return response
+      .status(401)
+      .json({ error: "Username or Password is incorrect" });
+  }
+  if (exists && pass) {
+    return response.status(201).json({ username: user.username });
+  }
+});
+
 app.post("/echo", (request, response) => {
   console.log(request.body); // look at what arrived
   response.json(request.body); // send the same thing back
