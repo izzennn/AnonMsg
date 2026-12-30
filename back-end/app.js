@@ -1,12 +1,14 @@
 import express from "express";
 import morgan from "morgan";
 import bcrypt from "bcrypt";
+import cors from "cors";
 import { User } from "./models/User.js";
 import { Message } from "./models/Messages.js";
 
 const app = express();
 app.use(morgan("dev"));
 app.use(express.json());
+app.use(cors());
 
 // first feature: Create an Account
 app.post("/signup", async (request, response) => {
@@ -15,6 +17,9 @@ app.post("/signup", async (request, response) => {
   const password = request.body.password;
   const hash = await bcrypt.hash(password, 10);
   if (typeof name != "string") {
+    return response.status(400).json({ error: "Username is required" });
+  }
+  if (name.length === 0) {
     return response.status(400).json({ error: "Username is required" });
   }
   if (typeof password != "string") {
